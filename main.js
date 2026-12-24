@@ -23,7 +23,7 @@ function render(scroll){
  const hash=location.hash.slice(1),item=projects.find(p=>p[1]===hash),tab=Object.hasOwn(cat,hash)?hash:'all';
  document.documentElement.lang=zh?'zh-CN':'en';
  document.title=(item?item[zh?4:3]:tab==='all'?t('Project Atlas','项目目录'):cat[tab])+' · Shengteng Hou';
- el('lang').textContent=t('中文','EN');el('allLink').textContent=t('Projects','项目');el('resLink').textContent=cat.research;
+ el('stories').textContent=t('Stories','实录');el('stories').href=t('stories/loop.html','stories/loop-zh.html');el('lang').textContent=t('中文','EN');el('allLink').textContent=t('Projects','项目');el('resLink').textContent=cat.research;
  el('kicker').textContent=t('INDEPENDENT SOFTWARE & RESEARCH','独立开发与计算研究');
  el('title').innerHTML=t('Tools, games<br>& experiments','开发工具、游戏<br>与计算实验')+'<span>.</span>';
  el('sub').textContent=t('Explore 12 projects by Shengteng Hou. Try seven of them right in your browser.','12 个独立项目，7 款可以直接在线体验。');
