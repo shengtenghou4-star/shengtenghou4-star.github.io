@@ -1,8 +1,12 @@
 function tile(c,key,id){
  const {g,W,H,rnd,r,dot,disc,grad,star,stars}=painter(c,id*37+21);
  const night='#11172e',ice='#c0fcff',white='#fff2d0',peach='#ff946a',gold='#ffce69',mint='#67ebc3',rose='#ff7193',blue='#74bfff',violet='#b6a7fc';
- const tint=[mint,blue,peach,violet,gold,rose,blue,peach,mint,blue,rose,gold][id];
+ const tint=[mint,blue,peach,violet,gold,rose,blue,peach,mint,blue,rose,gold][id%12];
  grad(0,H,night,tint+'88');stars(83)
+ if(key.startsWith('practice-')||key==='cup'){
+ const tags=['90′','P(X)','[i]','SQL','F1','STAR','Aa','CV','…','P/E','Hz']
+ for(let j=0;j<4;j++){let x=15+16*j;box(x,54-j*9,10,8+j*9,tint)}
+ g.fillStyle=white;g.font='bold 25px monospace';g.textAlign='center';g.fillText(tags[id-12],127,48);return}
  function box(x,y,w,h,k){r(x-1,y+2,w+2,h-4,k);r(x+1,y,w-2,h,k)}
  function windowPane(x,y,w,h,k){
  box(x+3,y+3,w,h,'#0c1237a6');box(x,y,w,h,k);r(x+1,y+6,w-2,h-8,night);
