@@ -5,36 +5,112 @@ const el=id=>document.getElementById(id),url=new URL(location.href);
 let zh=url.searchParams.has('lang')?url.searchParams.get('lang')==='zh':navigator.language.startsWith('zh');
 const t=(en,cn)=>zh?cn:en;
 const livePages={"thump-lab":"https://shengtenghou4-star.github.io/thump-lab/","econ-sim":"https://shengtenghou4-star.github.io/econ-sim/"};
-const demo=p=>p[7]&&!p[7].includes('/');
-function render(scroll){
- const cat={all:t('All','全部'),demos:t('Live demos','在线体验'),tools:t('Developer tools','开发工具'),practice:t('Practice','技能练习'),games:t('Games & daily life','游戏与生活'),research:t('Research','研究')};
- const hash=location.hash.slice(1),item=projects.find(p=>p[1]===hash),tab=Object.hasOwn(cat,hash)?hash:'all';
- document.documentElement.lang=zh?'zh-CN':'en';
- document.title=(item?item[zh?4:3]:tab==='all'?t('Project Atlas','项目目录'):cat[tab])+' · Shengteng Hou';
- el('stories').textContent=t('Stories','实录');el('stories').href=t('stories/loop.html','stories/loop-zh.html');el('lang').textContent=t('中文','EN');el('allLink').textContent=t('Projects','项目');el('resLink').textContent=cat.research;
- el('kicker').textContent=t('INDEPENDENT SOFTWARE & RESEARCH','独立开发与计算研究');
- el('title').innerHTML=t('Tools, games<br>& experiments','开发工具、游戏<br>与计算实验')+'<span>.</span>';
- el('sub').textContent=t('Explore 29 projects. Open a game, try a practice session or replay a tool demo.','29 个独立项目。选一项在线练习、试玩游戏，或查看开发工具实录。');
- el('try').textContent=t('Explore 29 demos','查看 29 项演示')+'  ↓';el('browse').textContent=t('All projects','全部项目')+' ↓';
- el('heading').textContent=tab==='demos'?t('Play in your browser','浏览器体验合集'):t('Project library','项目目录');
- const list=k=>projects.filter(p=>k==='all'||p[2]===k||k==='demos'&&demo(p));
- el('tabs').innerHTML=Object.keys(cat).map(k=>'<a href="#'+k+'" aria-current="'+(tab===k)+'">'+cat[k]+'<small>'+list(k).length+'</small></a>').join('');
- el('grid').replaceChildren();
- for(const p of list(tab)){
- const [key,slug,type,en,cn,info,brief,target]=p,repo=gh+slug,link=(u,s)=>'<a target="_blank" rel="noopener" href="'+u+'">'+s+' ↗</a>';
- let a=document.createElement('article');a.id=slug;a.classList.toggle('chosen',item===p);
- let actions=(demo(p)?link(livePages[slug]||hf+target,(['loop','diff'].includes(key)?t('Replay','查看演示'):key==='sport'?t('Study','研究摘要'):t('Launch','立即体验'))):target?link(repo+'/blob/main/'+target,t('Watch demo','查看演示')):'')+link(repo,t('Source','源码'));
- if(key==='math')actions+=link('https://arxiv.org/abs/2608.08549',t('Paper','论文'));
- const share=t('Copy project link','复制项目链接');
- a.innerHTML='<canvas aria-hidden="true" width="200" height="80"></canvas><div class="info"><div class="tag">'+cat[type].toUpperCase()+'</div><h3>'+t(en,cn)+'</h3><p>'+t(info,brief)+'</p><div class="links">'+actions+'<button class="share" title="'+share+'" aria-label="'+share+' · '+t(en,cn)+'"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M15 5V4a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h1"/></svg></button></div></div>';
- el('grid').append(a);tile(a.querySelector('canvas'),key,projects.indexOf(p));
- const b=a.querySelector('button'),icon=b.innerHTML;
- b.onclick=async()=>{let u=location.origin+location.pathname+'?lang='+t('en','zh')+'#'+slug;
- try{await navigator.clipboard.writeText(u);b.textContent=t('Copied','已复制');setTimeout(()=>b.innerHTML=icon,1500)}catch{prompt(share,u)}};
- }
- if(scroll&&hash)(item?el(item[1]):el('catalog')).scrollIntoView({block:item?'center':'start'});
- else if(scroll)scrollTo(0,0)
+const chosen=['claims','math','proof','world','diff','orbit-atlas']
+const order=[...chosen.map(k=>projects.find(p=>p[0]===k)),...projects.filter(p=>!chosen.includes(p[0]))]
+const tags={claims:'fraud claims insurance 风险 保险 理赔',proof:'AI agent verification 智能体 验证',math:'K3,3 Zarankiewicz 116 127 组合 数学 极值',sky:'astrology 占星',diff:'AI Codex git',loop:'AI agent',moti:'python coding 代码', 'practice-matrix-replay':'machine learning confusion matrix 机器学习','orbit-atlas':'galaxy space 宇宙 天文','econ-sim':'macro economics GDP 经济','practice-pitch-hold':'music voice 音准'}
+const repo='https://github.com/shengtenghou4-star/',paper='https://arxiv.org/abs/2608.08549',mathRepo=repo+'zarankiewicz-exact-verification'
+const icons={
+ copy:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V4a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h1"/></svg>'
 }
-el('lang').onclick=()=>{zh=!zh;let u=new URL(location.href);u.searchParams.set('lang',zh?'zh':'en');history.replaceState(null,'',u);render(false)};
-addEventListener('hashchange',()=>render(true));document.addEventListener('click',e=>{let a=e.target.closest('a');if(a&&a.hash&&a.hash===location.hash&&a.origin===location.origin){e.preventDefault();render(true)}});
-render(true);
+const text=(id,v)=>el(id).textContent=v
+const link=(u,s)=>`<a href="${u}" target="_blank" rel="noopener">${s} ↗</a>`
+const category=()=>({all:t('All','全部'),tools:t('Developer tools','开发工具'),research:t('Research','研究'),games:t('Games & daily life','游戏与生活'),practice:t('Practice','技能练习')})
+const byHash=()=>projects.find(p=>p[1]===location.hash.slice(1))
+let tab='all',notice
+function speak(msg){
+ clearTimeout(notice);text('message',msg);notice=setTimeout(()=>text('message',''),2300)
+}
+function paintCard(p,compact){
+ const [key,slug,kind,en,cn,explain,brief,dest]=p
+ const action=key==='loop'||key==='diff'?t('Replay','看演示'):key==='sport'?t('Study','读摘要'):key==='claims'?t('Benchmark','看基准'):t('Launch','在线体验')
+ const name=t(en,cn),share=t('Copy project link','复制项目链接')+' · '+name
+ const html=document.createElement('article')
+ if(compact)html.id=slug
+ html.classList.toggle('chosen',compact&&location.hash==='#'+slug)
+ const hint=zh&&cn!==en?' · '+en:''
+ html.innerHTML=`<canvas width="200" height="80" aria-hidden="true"></canvas>
+ <div class="info"><div class="tag">${category()[kind]}${hint}</div><h3>${name}</h3><p>${t(explain,brief)}</p>
+ <div class="links">${link(livePages[slug]||hf+dest,action)} ${link(gh+slug,t('Source','源码'))} ${key==='math'?link(paper,t('Paper','论文')):''}
+ <button type="button" aria-label="${share}" class="share" title="${share}">${icons.copy}</button></div></div>`
+ tile(html.querySelector('canvas'),key,projects.indexOf(p))
+ html.querySelector('.share').onclick=async()=>{
+  const u=new URL(location.pathname,location.origin);u.searchParams.set('lang',t('en','zh'));u.hash=slug
+  try{await navigator.clipboard.writeText(u.href);speak(t('Link copied','项目链接已复制'))}catch{prompt(share,u.href)}
+ }
+ return html
+}
+function research(){
+ const rows=[
+ [t('Preprint','预印本'),t('Seven exact Zarankiewicz numbers from one 13 × 18 core','一个 13 × 18 核心，七个精确 Zarankiewicz 数'),t('The paper gives seven exact values for matrices that avoid an all-ones 3 × 3 submatrix. The repository includes the matrices and verification code.','论文给出七个极值，研究的是不含全 1 的 3 × 3 子矩阵的矩阵。仓库附有构造和验证代码。'),link(paper,'arXiv')+link(mathRepo,t('Code','源码'))],
+ [t('Reproduction','可复算实验'),t('What changes if we keep the 116 ones fixed?','保留这 116 个 1，还能加多少？'),t('Extending this specific core to 14 × 19 gives at most 127 ones. Try adding a row and a column and inspect where conflicts arise.','固定这一特定核心，扩到 14 × 19 时最多可放 127 个 1。可以自己加一行、一列，查看冲突。'),link(hf+'zarankiewicz-explorer',t('Run the check','复算'))+link('stories/matrix'+t('','-zh')+'.html',t('Walkthrough','实验手记'))],
+ [t('Discussion','合作讨论'),t('Could another core reach 128?','换一个核心，能到 128 吗？'),t('Oleg Fedorenko and I are discussing whether a different 13 × 18 core with 116 ones could occur in a 14 × 19 matrix with 128 ones.','我正与 Oleg Fedorenko 讨论，是否存在另一种含 116 个 1 的 13 × 18 核心，能嵌入含 128 个 1 的 14 × 19 矩阵。'),link(mathRepo+'/issues/1',t('Read the thread','查看讨论'))]
+ ]
+ el('notebook').innerHTML=rows.map(([status,title,desc,links])=>`<div class="note"><span class="tag">${status}</span><div><h3>${title}</h3><p>${desc}</p></div><div class="refs">${links}</div></div>`).join('')
+}
+function filter(){
+ const terms=el('query').value.trim().toLowerCase().split(/\s+/).filter(Boolean)
+ const matches=projects.filter(p=>{
+  if(tab!=='all'&&p[2]!==tab)return false
+  const haystack=[...p,tags[p[0]]||''].join(' ').toLowerCase().replace(/[-_]/g,' ')
+  return terms.every(q=>haystack.includes(q.replace(/[-_]/g,' ')))
+ })
+ const fold=tab==='all'&&!terms.length
+ const shown=matches.filter(p=>!fold||p[2]!=='practice'),extra=matches.filter(p=>!shown.includes(p))
+ el('grid').replaceChildren(...shown.map(p=>paintCard(p,true)))
+ el('training').hidden=!extra.length
+ el('trainers').replaceChildren(...extra.map(p=>paintCard(p,true)))
+ text('expand',t('Practice apps','技能练习')+'  ·  '+extra.length)
+ text('count',!matches.length?t('No matches. Try a different keyword or category.','没有匹配的项目，试试其他关键词或分类。'):fold?t(shown.length+' projects and '+extra.length+' practice apps below',shown.length+' 个项目，另有 '+extra.length+' 款练习可在下方展开'):t(matches.length+(matches.length===1?' result':' results'),matches.length+' 个匹配项目'))
+ el('clear').hidden=fold
+ for(const button of el('tabs').children)button.setAttribute('aria-pressed',button.dataset.group===tab)
+}
+function tabs(){
+ el('tabs').innerHTML=Object.entries(category()).map(([key,label])=>`<button type="button" data-group="${key}">${label}<small>${key==='all'?projects.length:projects.filter(p=>p[2]===key).length}</small></button>`).join('')
+}
+function changeFilter(value){
+ tab=value
+ const u=new URL(location.href);u.hash=value==='research'?'research-projects':value
+ if(el('query').value.trim())u.searchParams.set('q',el('query').value.trim());else u.searchParams.delete('q')
+ history.replaceState(null,'',u)
+ filter()
+}
+el('query').oninput=()=>changeFilter(tab)
+el('query').onkeydown=e=>{if(e.key==='Escape'){el('query').value='';changeFilter(tab)}}
+el('clear').onclick=()=>{el('query').value='';changeFilter('all');el('query').focus()}
+el('tabs').onclick=e=>{const b=e.target.closest('button');if(b)changeFilter(b.dataset.group)}
+function translate(){
+ document.documentElement.lang=t('en','zh-CN')
+ document.title='Shengteng Hou · '+t('AI development & independent research','AI 开发与独立研究')
+ const labels={skip:['Skip to work','跳到作品'],lang:['中文','EN'],workLink:['Selected work','精选'],resLink:['Research','研究'],allLink:['Projects','项目'],aboutLink:['About','关于我'],
+ kicker:['AI developer & independent researcher','AI 开发者 · 独立研究者'],sub:['I build open-source tools for AI agents and turn math problems into experiments you can run in a browser.','我为 AI 智能体开发开源工具，也把数学问题做成你能在浏览器里亲手验证的实验。'],
+ try:['Explore my work ↓','看精选作品 ↓'],browse:['All 29 projects ↓','全部 29 个项目 ↓'],selection:['Selected work','精选作品'],researchTitle:['Research','研究与复现'],heading:['Project library','项目目录'],clear:['Clear filters','清除筛选'],who:['About me','关于我'],
+ bio:['I work at the intersection of software development and experimental mathematics. I like questions I can test, from whether an agent finished a task to how many ones fit in a matrix.','我做软件开发和实验数学研究。我喜欢能动手检验的问题，比如智能体是否真的完成了任务，或一个矩阵里最多能放多少个 1。'],
+ invite:['I welcome collaborations on agent evaluation, reproducible research and open-source tools. Email me with a problem or a link to your work.','欢迎一起做智能体评估、研究复现和开源工具。来信可以直接写下你在研究的问题，或附上项目链接。'],top:['Back to top ↑','回到顶部 ↑'],stories:['Project stories ↗','项目手记 ↗']}
+ for(const [id,pair]of Object.entries(labels))text(id,t(...pair))
+ el('lang').lang=t('zh','en');el('stories').href='stories/loop'+t('','-zh')+'.html'
+ el('query').placeholder=t('Search by name or topic','搜索名称或主题');el('query').setAttribute('aria-label',el('query').placeholder)
+ el('picks').replaceChildren(...order.slice(0,6).map(p=>paintCard(p,false)))
+ research();tabs()
+}
+function route(){
+ const id=location.hash.slice(1),item=byHash()
+ tab=id==='research-projects'?'research':['tools','games','practice'].includes(id)?id:'all'
+ el('query').value=(id===tab||id==='research-projects')?(new URL(location.href).searchParams.get('q')||'').slice(0,120):''
+ if(item)el('training').open=item[2]==='practice'
+ filter()
+ const target=item?el(item[1]):['tools','games','practice','all','catalog','demos','research-projects'].includes(id)?el('all'):['featured','research','about','home'].includes(id)?el(id):null
+ if(target)requestAnimationFrame(()=>target===el('home')?window.scrollTo(0,0):target.scrollIntoView({block:item?'center':'start'}))
+}
+el('lang').onclick=()=>{
+ zh=!zh
+ const u=new URL(location.href);u.searchParams.set('lang',t('en','zh'));history.replaceState(null,'',u)
+ translate();filter()
+}
+document.addEventListener('click',e=>{
+ const a=e.target.closest('a[href^="#"]');if(!a)return
+ e.preventDefault()
+ const u=new URL(location.href);u.hash=a.hash;u.searchParams.delete('q')
+ history.pushState(null,'',u);route()
+})
+window.addEventListener('hashchange',route)
+translate();route()
