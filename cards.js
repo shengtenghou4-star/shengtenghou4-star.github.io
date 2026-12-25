@@ -3,6 +3,34 @@ function tile(c,key,id){
  const night='#11172e',ice='#c0fcff',white='#fff2d0',peach='#ff946a',gold='#ffce69',mint='#67ebc3',rose='#ff7193',blue='#74bfff',violet='#b6a7fc';
  const tint=[mint,blue,peach,violet,gold,rose,blue,peach,mint,blue,rose,gold][id%12];
  grad(0,H,night,tint+'88');stars(83)
+if(key==='cape-flight'){
+ grad(0,H,'#3b609f','#9bdeed');disc(154,19,10,gold)
+ for(let i=0;i<W;i++){const a=32+Math.floor(Math.sin(i*.1)*5+Math.cos(i*.05)*4);r(i,a,1,H-a,'#286878');r(i,46,1,H-46,'#2096ab');if(i%9===0)r(i,48+rnd()*30,7,1,ice)}
+ for(let k=0;k<80;k++)r(132+15*Math.cos(k/40*Math.PI),38+15*Math.sin(k/40*Math.PI),2,2,gold)
+ r(43,53,82,4,peach);r(42,51,82,3,gold);r(78,43,13,20,gold);r(81,40,8,9,night);r(73,62,23,3,peach);r(83,53,3,12,white);return
+}
+if(key==='cloudtop'){
+ grad(0,H,'#392867','#ff9667');stars(40)
+ for(let i=0;i<200;i+=10){let h=30+rnd()*39;r(i,h,9,80-h,night);for(let y=h+2;y<80;y+=4)for(let j=1;j<9;j+=3)if(rnd()<.55)r(i+j,y,1,2,gold)}
+ r(91,18,19,62,night);r(95,10,11,9,night);r(100,3,1,11,peach)
+ for(let y=20;y<79;y+=4)r(93,y,15,1,y%8?gold:rose);return
+}
+if(key==='tour-1000'){
+ const points=Array.from({length:56},(_,i)=>[11+13*(Math.floor(i/14)%2?13-i%14:i%14)+rnd()*8,9+17*Math.floor(i/14)+rnd()*10])
+ g.strokeStyle=mint;g.beginPath();for(const [x,y] of points)g.lineTo(x,y);g.closePath();g.stroke()
+ for(let i=0;i<points.length;i++)disc(...points[i],i?1:3,i?ice:gold);return
+}
+if(key==='pillar-calendar'){
+ disc(155,28,19,gold);disc(147,22,17,night)
+ for(let j=0;j<4;j++){let x=33+j*29;r(x,16,23,50,peach);r(x,14,23,50,white);g.font='bold 15px serif';g.fillStyle=night;g.fillText('甲乙丙丁'[j],x+4,34);g.fillStyle='#b73e35';g.fillText('子丑寅卯'[j],x+4,55)}return
+}
+if(key==='openre-lab'){
+ for(let i=0;i<11;i++){
+ const h=8+Math.round(rnd()*44),x=20+i*15
+ r(x,69-h,10,h,mint);if(h>21)r(x,69-h,10,h-21,peach);if(h>40)r(x,69-h,10,h-40,rose)
+ }
+ for(let x=13;x<189;x+=6){r(x,48,4,1,white);r(x,29,4,1,gold)}return
+}
 if(key==='orbit-atlas'){
    for(let i=1;i<=4;i++){
     g.beginPath();g.ellipse(100,40,17*i,6*i,-.27,0,7);g.strokeStyle='#c3e2ff99';g.stroke()
