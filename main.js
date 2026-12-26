@@ -4,7 +4,7 @@ const gh='https://github.com/shengtenghou4-star/',hf='https://huggingface.co/spa
 const el=id=>document.getElementById(id),url=new URL(location.href);
 let zh=url.searchParams.has('lang')?url.searchParams.get('lang')==='zh':navigator.language.startsWith('zh');
 const t=(en,cn)=>zh?cn:en;
-const livePages={"thump-lab":"https://shengtenghou4-star.github.io/thump-lab/","econ-sim":"https://shengtenghou4-star.github.io/econ-sim/","cloudtop":"https://shengtenghou4-star.github.io/cloudtop/","pillar-calendar":"https://shengtenghou4-star.github.io/pillar-calendar/","tour-1000":"https://shengtenghou4-star.github.io/tour-1000/","openre-lab":"https://shengtenghou4-star.github.io/openre-lab/"};
+const livePages={"thump-lab":"https://shengtenghou4-star.github.io/thump-lab/","econ-sim":"https://shengtenghou4-star.github.io/econ-sim/"};
 const chosen=['claims','math','proof','world','diff','orbit-atlas']
 const order=[...chosen.map(k=>projects.find(p=>p[0]===k)),...projects.filter(p=>!chosen.includes(p[0]))]
 const tags={claims:'fraud claims insurance 风险 保险 理赔',proof:'AI agent verification 智能体 验证',math:'K3,3 Zarankiewicz 116 127 组合 数学 极值',sky:'astrology 占星',diff:'AI Codex git',loop:'AI agent',moti:'python coding 代码', 'practice-matrix-replay':'machine learning confusion matrix 机器学习','orbit-atlas':'galaxy space 宇宙 天文','econ-sim':'macro economics GDP 经济','practice-pitch-hold':'music voice 音准'}
